@@ -1,0 +1,20 @@
+[project]
+name = "models-decomposition"
+version = "0.1.0"
+description = "Financial time series regime decomposition and change point comparison dashboard"
+requires-python = ">=3.11"
+dependencies = [
+    "altair>=5.0.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "pyarrow>=15.0.0",
+    "ruptures>=1.1.9",
+    "statsmodels>=0.14.0",
+    "streamlit>=1.38.0",
+    "yfinance>=0.2.40",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]

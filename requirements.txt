@@ -1,0 +1,8 @@
+altair>=5.0.0
+numpy>=1.26.0
+pandas>=2.2.0
+pyarrow>=15.0.0
+ruptures>=1.1.9
+statsmodels>=0.14.0
+streamlit>=1.38.0
+yfinance>=0.2.40
