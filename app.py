@@ -124,7 +124,7 @@ with st.sidebar:
     user_api_key = st.text_input("GEMINI_API_KEY", type="password", value="")
     active_api_key = resolve_api_key(user_api_key)
     if not user_api_key and active_api_key:
-        st.caption("Using configured GEMINI_API_KEY from environment.")
+        st.caption("Bring Your Own GEMINI_API_KEY")
     gemini_model = st.selectbox("Gemini Model", options=GEMINI_MODELS, index=0)
 
 current_params = {

@@ -100,7 +100,7 @@ lab-cpd/
 2. 모형별 변곡점 날짜 비교 트랙 (중단): 활성 모형별 변곡점 날짜(`mark_tick`) 병렬 비교
 3. 모형별 상세 레짐 테이블 (하단): 구간 시작/종료일, 이벤트, 가격, 지속 기간, 구간 수익률(`%`), 최대 낙폭(`MDD`)
 
-### 5.3 BYOK Gemini 이벤트 조회 (`Get Events`)
+### 5.3 Gemini 이벤트 조회: BYOK 방식 (`Get Events`)
 - 인증(BYOK): 사이드바에 `GEMINI_API_KEY` 입력란(비밀번호 마스킹)을 제공하며, 미입력 시 로컬 `.env` 또는 환경 변수의 `GEMINI_API_KEY`를 사용한다.
 - 선택 가능 모형: `gemini-flash-lite-latest` (기본값), `gemini-flash-latest`, `gemini-4-hydrogen`
 - 입력 데이터: Primary Model의 변곡점과 후속 레짐 통계(`date,type,price,next_regime,next_periods,next_return_pct,next_mdd_pct`)를 CSV로 직렬화한다. 변곡점이 20개를 초과하면 안내 경고와 함께 최근 20개만 전송한다.
