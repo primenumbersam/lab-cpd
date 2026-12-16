@@ -5,9 +5,11 @@ description = "Financial time series regime decomposition and change point compa
 requires-python = ">=3.11"
 dependencies = [
     "altair>=5.0.0",
+    "google-genai>=1.0.0",
     "numpy>=1.26.0",
     "pandas>=2.2.0",
     "pyarrow>=15.0.0",
+    "python-dotenv>=1.0.0",
     "ruptures>=1.1.9",
     "statsmodels>=0.14.0",
     "streamlit>=1.38.0",

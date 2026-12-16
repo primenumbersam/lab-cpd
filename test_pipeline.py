@@ -2,11 +2,22 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 import pandas as pd
 from streamlit.testing.v1 import AppTest
 
 from charts import build_combined_dashboard_chart, build_comparison_track, build_regime_price_chart
 from data_loader import DEFAULT_TICKERS, PRICES_PATH, load_or_fetch_prices, prepare_series
+from events import (
+    GEMINI_MODELS,
+    MAX_EVENT_CHANGEPOINTS,
+    build_system_prompt,
+    format_changepoints_csv,
+    load_cached_events,
+    make_events_cache_key,
+    resolve_api_key,
+    save_cached_events,
+)
 from models import (
     ModelResult,
     run_hp_filter,
@@ -76,6 +87,47 @@ def test_all_models_and_charts() -> None:
         assert "layer" in comp_chart.to_dict()
         assert "vconcat" in combined_chart.to_dict()
         assert {"start_event", "start_price", "end_event", "end_price"}.issubset(rpt_dynp.regimes.columns)
+
+
+def test_events_helpers(tmp_path: Path) -> None:
+    assert GEMINI_MODELS[0] == "gemini-flash-lite-latest"
+    assert MAX_EVENT_CHANGEPOINTS == 20
+    assert resolve_api_key("  test-key  ") == "test-key"
+
+    prompt_1mo = build_system_prompt("SPY", "1mo")
+    assert "SPY" in prompt_1mo
+    assert "±1개월" in prompt_1mo
+
+    prices = load_or_fetch_prices(["SPY"])
+    df = prepare_series(prices, ticker="SPY", interval="1d")
+    res = run_zigzag(df, threshold_pct=5.0)
+    assert len(res.changepoints) > MAX_EVENT_CHANGEPOINTS
+
+    csv_full = format_changepoints_csv(res)
+    assert len(csv_full.splitlines()) == len(res.changepoints) + 1
+
+    csv_capped = format_changepoints_csv(res, max_points=MAX_EVENT_CHANGEPOINTS)
+    assert len(csv_capped.splitlines()) == MAX_EVENT_CHANGEPOINTS + 1
+
+    cache_file = tmp_path / "events.parquet"
+    key = make_events_cache_key("SPY", "1d", "ZigZag", "gemini-flash-lite-latest", csv_capped)
+    assert load_cached_events(key, path=cache_file) is None
+
+    sample_events = pd.DataFrame(
+        [
+            {
+                "date": "2020-03-23",
+                "type": "trough",
+                "event_date": "2020-03-23",
+                "event_summary": "연준 무제한 QE 발표로 반등했다.",
+            }
+        ]
+    )
+    save_cached_events(key, "SPY", "1d", "ZigZag", "gemini-flash-lite-latest", sample_events, path=cache_file)
+    loaded = load_cached_events(key, path=cache_file)
+    assert loaded is not None
+    assert len(loaded) == 1
+    assert loaded.iloc[0]["event_date"] == "2020-03-23"
 
 
 def test_streamlit_app_smoke() -> None:
